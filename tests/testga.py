@@ -8,7 +8,7 @@ from rfopt.core import evaluate_receiver, power_ceiling
 from rfopt.ga import (
     STAGE_ORDER, build_candidates, gene_sizes, search_space_size,
     is_valid, random_chromosome, decode, evaluate_chromosome,
-    tournament_select, select_parent, uniform_crossover, mutate,
+    tournament_select, select_parent, uniform_crossover, mutate, run_ga,
 )
 from rfopt.standards import derive_spec
 
@@ -306,3 +306,76 @@ def test_mutation_invalid_inputs(real_candidates):
         mutate([0, 0, 0, 0, 0], real_candidates, rng, pm=-0.1)
     with pytest.raises(ValueError):
         mutate([0, 5, 0, 0, 0], real_candidates, rng)
+
+
+# ---------------------------------------------------------------
+# GA loop
+# ---------------------------------------------------------------
+
+@pytest.fixture
+def real_setup(real_candidates):
+    spec, _ = derive_spec()
+    return real_candidates, spec, power_ceiling(real_candidates)
+
+
+def test_ga_finds_real_optimum(real_setup):
+    cand, spec, ceiling = real_setup
+    result = run_ga(cand, spec, ceiling, pop_size=10, generations=10, seed=0)
+    assert result["best_objective"] == pytest.approx(486.0)
+    parts = [c["part"] for c in decode(result["best_chromosome"], cand)]
+    assert parts[0] == "BFCG-162W+" and parts[4] == "CMA-63+"
+
+
+def test_ga_best_never_worsens(synthetic_candidates):
+    spec = derive_spec()[0]
+    ceiling = power_ceiling(synthetic_candidates)
+    result = run_ga(synthetic_candidates, spec, ceiling, seed=1)
+    best = [h["best_objective"] for h in result["history"]]
+    assert all(b2 <= b1 for b1, b2 in zip(best, best[1:]))
+
+
+def test_ga_evaluation_budget(synthetic_candidates):
+    spec = derive_spec()[0]
+    ceiling = power_ceiling(synthetic_candidates)
+    result = run_ga(synthetic_candidates, spec, ceiling,
+                    pop_size=30, generations=40, n_elite=1, seed=2)
+    assert result["n_evaluations"] == 30 + 40 * 29      # 1190
+    assert len(result["history"]) == 41                 # generations 0..40
+    assert result["n_unique"] <= result["n_evaluations"]
+    assert 1 <= result["best_found_at_evaluation"] <= result["n_evaluations"]
+
+
+def test_ga_reported_best_is_consistent(synthetic_candidates):
+    spec = derive_spec()[0]
+    ceiling = power_ceiling(synthetic_candidates)
+    result = run_ga(synthetic_candidates, spec, ceiling, seed=3)
+    direct = evaluate_chromosome(result["best_chromosome"],
+                                 synthetic_candidates, spec, ceiling)
+    assert direct["objective"] == pytest.approx(result["best_objective"])
+    assert result["history"][-1]["best_objective"] == result["best_objective"]
+
+
+def test_ga_reproducible(synthetic_candidates):
+    spec = derive_spec()[0]
+    ceiling = power_ceiling(synthetic_candidates)
+    a = run_ga(synthetic_candidates, spec, ceiling, seed=4)
+    b = run_ga(synthetic_candidates, spec, ceiling, seed=4)
+    assert a["best_chromosome"] == b["best_chromosome"]
+    assert a["history"] == b["history"]
+
+
+def test_ga_zero_generations_is_initial_population(real_setup):
+    cand, spec, ceiling = real_setup
+    result = run_ga(cand, spec, ceiling, pop_size=5, generations=0, seed=5)
+    assert result["n_evaluations"] == 5
+    assert len(result["history"]) == 1
+
+
+def test_ga_invalid_parameters(real_setup):
+    cand, spec, ceiling = real_setup
+    with pytest.raises(ValueError):
+        run_ga(cand, spec, ceiling, pop_size=1)
+    with pytest.raises(ValueError):
+        run_ga(cand, spec, ceiling, generations=-1)
+    with pytest.raises(ValueError):
+        run_ga(cand, spec, ceiling, pop_size=10, n_elite=10)

@@ -207,3 +207,103 @@ def mutate(chromosome, candidates, rng, pm=None):
             child[i] = new
 
     return child
+
+
+# ---------------------------------------------------------------
+# Boucle de l'algorithme génétique
+# ---------------------------------------------------------------
+
+def run_ga(candidates, spec, p_ceiling_mW, pop_size=30, generations=40,
+           k=2, pc=0.9, pm=None, n_elite=1, w_mW_per_dB=100.0, seed=None):
+    """
+    Algorithme génétique (minimisation de l'objectif à pénalité décalée).
+
+    Chaque génération :
+      1. les n_elite meilleurs sont recopiés tels quels (élitisme) ;
+      2. le reste est rempli par : tournoi -> croisement uniforme ->
+         mutation ;
+      3. les nouveaux individus sont évalués.
+
+    Budget : n_evaluations = appels à l'objectif pour les nouveaux
+    individus = pop_size + generations * (pop_size - n_elite).
+    Un cache évite de recalculer une chaîne déjà vue ; n_unique compte
+    les chaînes différentes réellement explorées.
+
+    Retourne un dictionnaire : meilleur chromosome, son objectif,
+    historique par génération, compteurs d'évaluations.
+    """
+
+    if pop_size < 2:
+        raise ValueError("pop_size doit être >= 2.")
+    if generations < 0:
+        raise ValueError("generations doit être >= 0.")
+    if not 0 <= n_elite < pop_size:
+        raise ValueError("n_elite doit être entre 0 et pop_size - 1.")
+
+    rng = np.random.default_rng(seed)
+    cache = {}
+    n_evaluations = 0
+    best_score = np.inf
+    best_found_at = 0
+
+    def score(chromosome):
+        nonlocal n_evaluations, best_score, best_found_at
+        n_evaluations += 1
+        key = tuple(chromosome)
+        if key not in cache:
+            cache[key] = evaluate_chromosome(
+                chromosome, candidates, spec, p_ceiling_mW, w_mW_per_dB
+            )["objective"]
+        value = cache[key]
+        if value < best_score:
+            best_score = value
+            best_found_at = n_evaluations
+        return value
+
+    population = [random_chromosome(candidates, rng) for _ in range(pop_size)]
+    scores = [score(c) for c in population]
+
+    history = []
+
+    def record(generation):
+        history.append({
+            "generation": generation,
+            "best_objective": float(min(scores)),
+            "mean_objective": float(np.mean(scores)),
+            "n_feasible": int(sum(s < p_ceiling_mW for s in scores)),
+            "n_evaluations": n_evaluations,
+            "n_unique": len(cache),
+        })
+
+    record(0)
+
+    for generation in range(1, generations + 1):
+        order = np.argsort(scores, kind="stable")
+        new_population = [list(population[i]) for i in order[:n_elite]]
+        new_scores = [scores[i] for i in order[:n_elite]]
+
+        while len(new_population) < pop_size:
+            parent_a = select_parent(population, scores, k, rng)
+            parent_b = select_parent(population, scores, k, rng)
+            child_1, child_2 = uniform_crossover(parent_a, parent_b, rng, pc)
+
+            for child in (child_1, child_2):
+                if len(new_population) < pop_size:
+                    child = mutate(child, candidates, rng, pm)
+                    new_population.append(child)
+                    new_scores.append(score(child))
+
+        population, scores = new_population, new_scores
+        record(generation)
+
+    best_index = int(np.argmin(scores))
+
+    return {
+        "best_chromosome": list(population[best_index]),
+        "best_objective": float(scores[best_index]),
+        "history": history,
+        "n_evaluations": n_evaluations,
+        "n_unique": len(cache),
+        "best_found_at_evaluation": best_found_at,
+        "seed": seed,
+    }

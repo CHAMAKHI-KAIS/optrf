@@ -1,0 +1,51 @@
+stage,part,config,gain_dB,NF_dB,IIP3_dBm,supply_V,current_mA,power_mW,freq_MHz,rej_image_dB,rej_10MHz_dB,rej_20MHz_dB,note,power_type
+RF_filter,SYN-RFBPF-01,2110-2170MHz,-2.22,2.22,55.4,,,0.0,2140,29.7,0.4,2.9,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-02,2110-2170MHz,-2.28,2.28,68.4,,,0.0,2140,26.5,0.8,0.1,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-03,2110-2170MHz,-1.55,1.55,62.6,,,0.0,2140,25.5,0.4,2.6,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-04,2110-2170MHz,-2.07,2.07,58.3,,,0.0,2140,35.0,1.6,0.0,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-05,2110-2170MHz,-2.49,2.49,65.5,,,0.0,2140,30.8,0.3,3.8,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-06,2110-2170MHz,-1.74,1.74,56.4,,,0.0,2140,26.6,1.7,2.4,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-07,2110-2170MHz,-2.49,2.49,65.9,,,0.0,2140,34.1,1.9,1.5,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-08,2110-2170MHz,-2.08,2.08,67.4,,,0.0,2140,35.5,1.7,2.3,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-09,2110-2170MHz,-2.33,2.33,55.7,,,0.0,2140,28.9,0.6,0.3,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+RF_filter,SYN-RFBPF-10,2110-2170MHz,-1.57,1.57,56.5,,,0.0,2140,29.7,1.3,1.5,SYNTHETIC; passive 60MHz-band preselector; image rejection is illustrative,none
+LNA,SYN-LNA-01,Vdd5V,16.2,0.89,15.3,5.0,70.6,353.0,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-02,Vdd3.3V,14.4,1.38,10.7,3.3,35.6,117.5,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-03,Vdd3.3V,19.9,1.39,17.6,3.3,69.5,229.3,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-04,Vdd3.3V,18.7,0.91,11.0,3.3,77.3,255.1,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-05,Vdd5V,14.4,1.7,12.5,5.0,38.8,194.0,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-06,Vdd3.3V,19.3,1.39,8.7,3.3,42.2,139.3,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-07,Vdd5V,17.4,0.95,11.0,5.0,83.4,417.0,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-08,Vdd5V,15.3,1.8,5.7,5.0,30.9,154.5,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-09,Vdd5V,14.7,1.37,10.8,5.0,63.8,319.0,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+LNA,SYN-LNA-10,Vdd5V,17.6,1.19,17.9,5.0,88.1,440.5,2140,0.0,0.0,0.0,SYNTHETIC; representative narrowband RF LNA operating near 2.14GHz,dc
+mixer,SYN-MIX-01,LO13dBm_RF2140_IF100,-5.0,9.9,18.6,,,20.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-02,LO10dBm_RF2140_IF100,-8.0,10.1,9.3,,,10.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-03,LO13dBm_RF2140_IF100,-6.7,8.8,18.5,,,20.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-04,LO7dBm_RF2140_IF100,-6.1,9.0,14.1,,,5.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-05,LO13dBm_RF2140_IF100,-5.4,9.5,14.1,,,20.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-06,LO7dBm_RF2140_IF100,-5.8,8.5,14.5,,,5.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-07,LO7dBm_RF2140_IF100,-8.1,9.1,15.2,,,5.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-08,LO10dBm_RF2140_IF100,-7.0,7.4,18.5,,,10.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-09,LO7dBm_RF2140_IF100,-8.3,8.2,10.9,,,5.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+mixer,SYN-MIX-10,LO13dBm_RF2140_IF100,-7.3,7.3,13.8,,,20.0,2140,0.0,0.0,0.0,"SYNTHETIC; passive mixer model; power_mW represents LO drive only, not DC consumption",lo_drive
+IF_filter,SYN-IFFLT-01,IF100MHz_BW5MHz,-1.14,1.14,66.4,,,0.0,100,0.0,40.3,43.2,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-02,IF100MHz_BW5MHz,-1.95,1.95,63.2,,,0.0,100,0.0,30.3,61.8,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-03,IF100MHz_BW5MHz,-1.85,1.85,58.2,,,0.0,100,0.0,35.8,58.2,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-04,IF100MHz_BW5MHz,-1.4,1.4,59.7,,,0.0,100,0.0,44.9,56.2,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-05,IF100MHz_BW5MHz,-1.88,1.88,62.8,,,0.0,100,0.0,27.4,45.6,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-06,IF100MHz_BW5MHz,-1.68,1.68,63.8,,,0.0,100,0.0,29.6,45.5,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-07,IF100MHz_BW5MHz,-1.14,1.14,64.5,,,0.0,100,0.0,29.6,62.6,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-08,IF100MHz_BW5MHz,-2.72,2.72,56.1,,,0.0,100,0.0,29.8,56.7,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-09,IF100MHz_BW5MHz,-1.43,1.43,57.0,,,0.0,100,0.0,43.7,54.3,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_filter,SYN-IFFLT-10,IF100MHz_BW5MHz,-1.95,1.95,66.8,,,0.0,100,0.0,41.1,44.8,SYNTHETIC; 5MHz IF channel filter; stopband rejection values are illustrative,none
+IF_amp,SYN-IFAMP-01,Vdd5V,15.9,3.58,21.0,5.0,49.7,248.5,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-02,Vdd3.3V,15.5,4.13,18.9,3.3,28.6,94.4,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-03,Vdd3.3V,22.2,2.77,14.7,3.3,36.4,120.1,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-04,Vdd3.3V,18.8,3.2,9.1,3.3,77.5,255.8,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-05,Vdd3.3V,22.3,4.64,23.0,3.3,28.0,92.4,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-06,Vdd3.3V,22.5,4.92,15.3,3.3,35.0,115.5,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-07,Vdd3.3V,16.9,3.5,8.0,3.3,34.9,115.2,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-08,Vdd5V,18.5,4.82,18.4,5.0,42.1,210.5,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-09,Vdd5V,21.6,4.46,12.5,5.0,34.3,171.5,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc
+IF_amp,SYN-IFAMP-10,Vdd3.3V,23.7,3.95,8.9,3.3,69.9,230.7,100,0.0,0.0,0.0,SYNTHETIC; representative IF gain block operating near 100MHz,dc

@@ -111,3 +111,46 @@ def evaluate_receiver(stages, spec):
     ])
 
     return results
+
+# ---------------------------------------------------------------
+# Fonction objectif (pénalité décalée / "offset penalty")
+# ---------------------------------------------------------------
+
+def constraint_violation(results, spec):
+    """Distance à la faisabilité, en dB (0 = toutes contraintes respectées)."""
+
+    v_gain = max(0.0, abs(results["gain_dB"] - spec.G_target) - spec.G_tol)
+    v_nf = max(0.0, results["NF_dB"] - spec.NF_max)
+    v_iip3 = max(0.0, spec.IIP3_min - results["IIP3_dBm"])
+
+    return {
+        "gain": v_gain,
+        "NF": v_nf,
+        "IIP3": v_iip3,
+        "total": v_gain + v_nf + v_iip3,
+    }
+
+
+def objective(results, spec, p_ceiling_mW, w_mW_per_dB=100.0):
+    """
+    Valeur à minimiser.
+
+    - Configuration faisable   : puissance DC (mW).
+    - Configuration infaisable : p_ceiling_mW + w * violation (dB).
+
+    p_ceiling_mW doit être supérieure à la puissance de toute chaîne
+    possible : ainsi une chaîne faisable bat toujours une chaîne
+    infaisable, quelle que soit la valeur de w.
+    """
+
+    if p_ceiling_mW <= 0:
+        raise ValueError("p_ceiling_mW doit être positive.")
+    if w_mW_per_dB <= 0:
+        raise ValueError("w_mW_per_dB doit être positif.")
+
+    v = constraint_violation(results, spec)["total"]
+
+    if v == 0.0:
+        return results["power_mW"]
+
+    return p_ceiling_mW + w_mW_per_dB * v

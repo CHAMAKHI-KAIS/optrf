@@ -8,6 +8,7 @@ from rfopt.core import evaluate_receiver, power_ceiling
 from rfopt.ga import (
     STAGE_ORDER, build_candidates, gene_sizes, search_space_size,
     is_valid, random_chromosome, decode, evaluate_chromosome,
+    tournament_select, select_parent,
 )
 from rfopt.standards import derive_spec
 
@@ -83,3 +84,65 @@ def test_all_chromosomes_match_brute_force(real_candidates):
         "BFCG-162W+", "HMC618A", "HMC213B", "HD34358", "CMA-63+"
     ]
     assert best[1]["config"] == "Vdd3V_Rb10k"
+
+
+# ---------------------------------------------------------------
+# Tournament selection
+# ---------------------------------------------------------------
+
+
+def test_tournament_full_size_always_picks_best():
+    scores = [5.0, 1.0, 3.0, 4.0]
+    rng = np.random.default_rng(0)
+    for _ in range(100):
+        assert tournament_select(scores, k=4, rng=rng) == 1
+
+
+def test_tournament_worst_never_wins_when_k_ge_2():
+    # Without replacement, the worst individual always meets a better one.
+    scores = [5.0, 1.0, 3.0, 4.0]
+    rng = np.random.default_rng(1)
+    winners = {tournament_select(scores, k=2, rng=rng) for _ in range(2000)}
+    assert 0 not in winners
+
+
+def test_tournament_k2_win_probabilities():
+    # n = 4, k = 2: P(rank r wins) = C(n-r, k-1) / C(n, k)
+    #   best: 3/6, 2nd: 2/6, 3rd: 1/6, worst: 0
+    scores = [5.0, 1.0, 3.0, 4.0]          # best = idx 1, then 2, 3, 0
+    rng = np.random.default_rng(2)
+    trials = 12000
+    counts = np.zeros(4)
+    for _ in range(trials):
+        counts[tournament_select(scores, k=2, rng=rng)] += 1
+    freq = counts / trials
+    assert freq[1] == pytest.approx(3 / 6, abs=0.02)
+    assert freq[2] == pytest.approx(2 / 6, abs=0.02)
+    assert freq[3] == pytest.approx(1 / 6, abs=0.02)
+    assert freq[0] == 0.0
+
+
+def test_tournament_reproducible():
+    scores = [5.0, 1.0, 3.0, 4.0, 2.0, 6.0]
+    r1, r2 = np.random.default_rng(7), np.random.default_rng(7)
+    a = [tournament_select(scores, 2, r1) for _ in range(20)]
+    b = [tournament_select(scores, 2, r2) for _ in range(20)]
+    assert a == b
+
+
+def test_tournament_invalid_k():
+    rng = np.random.default_rng(0)
+    with pytest.raises(ValueError):
+        tournament_select([1.0, 2.0], k=0, rng=rng)
+    with pytest.raises(ValueError):
+        tournament_select([1.0, 2.0], k=3, rng=rng)
+
+
+def test_select_parent_returns_copy():
+    population = [[0, 0, 0, 0, 0], [1, 1, 0, 0, 1]]
+    scores = [900.0, 486.0]
+    parent = select_parent(population, scores, k=2,
+                           rng=np.random.default_rng(0))
+    assert parent == [1, 1, 0, 0, 1]
+    parent[0] = 99
+    assert population[1] == [1, 1, 0, 0, 1]   # original untouched

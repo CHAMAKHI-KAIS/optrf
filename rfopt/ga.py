@@ -101,3 +101,34 @@ def evaluate_chromosome(chromosome, candidates, spec, p_ceiling_mW,
     )
 
     return results
+
+
+# ---------------------------------------------------------------
+# Opérateur 1 : sélection par tournoi
+# ---------------------------------------------------------------
+
+def tournament_select(scores, k, rng):
+    """
+    Sélection par tournoi (minimisation).
+
+    Tire k individus distincts au hasard (sans remise) et retourne
+    l'indice de celui qui a le plus petit objectif.
+
+    k règle la pression de sélection : k = 1 -> sélection aléatoire,
+    k = taille de la population -> on prend toujours le meilleur.
+    """
+
+    n = len(scores)
+
+    if not 1 <= k <= n:
+        raise ValueError(f"k doit être entre 1 et {n} (reçu {k}).")
+
+    competitors = rng.choice(n, size=k, replace=False)
+    winner = competitors[np.argmin(np.asarray(scores)[competitors])]
+
+    return int(winner)
+
+
+def select_parent(population, scores, k, rng):
+    """Retourne une copie du chromosome gagnant du tournoi."""
+    return list(population[tournament_select(scores, k, rng)])

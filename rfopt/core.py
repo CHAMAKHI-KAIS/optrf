@@ -154,3 +154,27 @@ def objective(results, spec, p_ceiling_mW, w_mW_per_dB=100.0):
         return results["power_mW"]
 
     return p_ceiling_mW + w_mW_per_dB * v
+
+
+def power_ceiling(candidates):
+    """
+    Borne supérieure de la puissance DC d'une chaîne (mW).
+
+    candidates : dict {étage: [composants]}.
+    Somme, étage par étage, de la plus forte puissance DC disponible
+    (les composants non "dc" comptent pour 0 mW). Aucune chaîne
+    construite à partir de ces candidats ne peut la dépasser.
+    """
+
+    ceiling = 0.0
+
+    for stage, components in candidates.items():
+        if not components:
+            raise ValueError(f"Aucun candidat pour l'étage : {stage}")
+
+        ceiling += max(
+            c["power_mW"] if c["power_type"] == "dc" else 0.0
+            for c in components
+        )
+
+    return ceiling

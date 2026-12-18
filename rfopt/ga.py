@@ -1,0 +1,103 @@
+"""
+Algorithme génétique : représentation des chromosomes.
+
+Un chromosome est une liste de 5 entiers, un par étage, dans l'ordre
+physique de la chaîne :
+
+    [rf_filter_index, lna_index, mixer_index, if_filter_index, if_amp_index]
+
+Chaque entier est l'indice du composant choisi dans la liste des
+candidats de cet étage. Un chromosome valide désigne donc toujours une
+chaîne complète de 5 composants réels du catalogue : il ne peut pas
+exister d'étage manquant ni de composant inventé.
+"""
+
+import numpy as np
+
+from rfopt.core import evaluate_receiver, constraint_violation, objective
+
+STAGE_ORDER = ["RF_filter", "LNA", "mixer", "IF_filter", "IF_amp"]
+
+
+def build_candidates(df, exclude_parts=()):
+    """
+    Liste des candidats par étage, dans l'ordre physique.
+
+    exclude_parts : références à écarter (ex. composant non caractérisé
+    à la fréquence de travail).
+    """
+
+    candidates = {}
+
+    for stage in STAGE_ORDER:
+        rows = df[
+            (df["stage"] == stage) & (~df["part"].isin(exclude_parts))
+        ]
+
+        if rows.empty:
+            raise ValueError(f"Aucun candidat pour l'étage : {stage}")
+
+        candidates[stage] = rows.to_dict("records")
+
+    return candidates
+
+
+def gene_sizes(candidates):
+    """Nombre de choix possibles pour chaque gène."""
+    return [len(candidates[stage]) for stage in STAGE_ORDER]
+
+
+def search_space_size(candidates):
+    """Nombre total de chaînes possibles (produit des tailles)."""
+    return int(np.prod(gene_sizes(candidates)))
+
+
+def is_valid(chromosome, candidates):
+    """Vrai si le chromosome a 5 gènes entiers, chacun dans ses bornes."""
+
+    sizes = gene_sizes(candidates)
+
+    if len(chromosome) != len(sizes):
+        return False
+
+    return all(
+        isinstance(gene, (int, np.integer)) and 0 <= gene < size
+        for gene, size in zip(chromosome, sizes)
+    )
+
+
+def random_chromosome(candidates, rng):
+    """Chromosome aléatoire uniforme (rng = np.random.default_rng(seed))."""
+    return [int(rng.integers(0, size)) for size in gene_sizes(candidates)]
+
+
+def decode(chromosome, candidates):
+    """Chromosome -> liste des 5 composants, dans l'ordre du signal."""
+
+    if not is_valid(chromosome, candidates):
+        raise ValueError(f"Chromosome invalide : {chromosome}")
+
+    return [
+        candidates[stage][gene]
+        for stage, gene in zip(STAGE_ORDER, chromosome)
+    ]
+
+
+def evaluate_chromosome(chromosome, candidates, spec, p_ceiling_mW,
+                        w_mW_per_dB=100.0):
+    """
+    Évalue un chromosome avec le modèle de cascade RF.
+
+    Retourne les résultats de evaluate_receiver, complétés par
+    "violation_dB" et "objective" (valeur à minimiser).
+    """
+
+    stages = decode(chromosome, candidates)
+    results = evaluate_receiver(stages, spec)
+
+    results["violation_dB"] = constraint_violation(results, spec)["total"]
+    results["objective"] = objective(
+        results, spec, p_ceiling_mW, w_mW_per_dB
+    )
+
+    return results

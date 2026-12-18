@@ -8,7 +8,7 @@ from rfopt.core import evaluate_receiver, power_ceiling
 from rfopt.ga import (
     STAGE_ORDER, build_candidates, gene_sizes, search_space_size,
     is_valid, random_chromosome, decode, evaluate_chromosome,
-    tournament_select, select_parent, uniform_crossover,
+    tournament_select, select_parent, uniform_crossover, mutate,
 )
 from rfopt.standards import derive_spec
 
@@ -17,6 +17,12 @@ from rfopt.standards import derive_spec
 def real_candidates():
     df = load_components("data/components.csv")
     return build_candidates(df, exclude_parts=["MAX2641"])
+
+
+@pytest.fixture
+def synthetic_candidates():
+    df = load_components("data/components_synthetic.csv")
+    return build_candidates(df)
 
 
 def test_gene_sizes_real(real_candidates):
@@ -225,3 +231,78 @@ def test_crossover_invalid_inputs():
         uniform_crossover(A, B, rng, pc=1.5)
     with pytest.raises(ValueError):
         uniform_crossover(A, [1, 2], rng)
+
+
+# ---------------------------------------------------------------
+# Random-reset mutation
+# ---------------------------------------------------------------
+
+def test_mutation_pm_zero_is_copy(real_candidates):
+    chrom = [1, 1, 0, 0, 1]
+    child = mutate(chrom, real_candidates, np.random.default_rng(0), pm=0.0)
+    assert child == chrom
+    assert child is not chrom
+
+
+def test_mutation_pm_one_real(real_candidates):
+    # Sizes [2, 2, 1, 1, 2]: every 2-candidate gene flips to the other
+    # candidate; mixer and IF filter (1 candidate) cannot change.
+    child = mutate([0, 0, 0, 0, 0], real_candidates,
+                   np.random.default_rng(0), pm=1.0)
+    assert child == [1, 1, 0, 0, 1]
+
+
+def test_mutation_never_keeps_value_when_mutated(synthetic_candidates):
+    rng = np.random.default_rng(1)
+    for _ in range(300):
+        chrom = random_chromosome(synthetic_candidates, rng)
+        child = mutate(chrom, synthetic_candidates, rng, pm=1.0)
+        assert all(c != g for c, g in zip(child, chrom))
+
+
+def test_mutation_uniform_over_other_values(synthetic_candidates):
+    # Size 10, start at 0, pm = 1: each of 1..9 with probability 1/9
+    rng = np.random.default_rng(2)
+    trials = 9000
+    counts = np.zeros(10)
+    for _ in range(trials):
+        counts[mutate([0] * 5, synthetic_candidates, rng, pm=1.0)[0]] += 1
+    assert counts[0] == 0
+    assert np.allclose(counts[1:] / trials, 1 / 9, atol=0.015)
+
+
+def test_mutation_default_rate(synthetic_candidates):
+    # Default pm = 1/5: each gene changes with probability 0.2
+    rng = np.random.default_rng(3)
+    trials = 5000
+    changed = np.zeros(5)
+    chrom = [3, 3, 3, 3, 3]
+    for _ in range(trials):
+        child = mutate(chrom, synthetic_candidates, rng)
+        changed += [c != g for c, g in zip(child, chrom)]
+    assert np.allclose(changed / trials, 0.2, atol=0.02)
+
+
+def test_mutation_valid_and_input_untouched(real_candidates):
+    rng = np.random.default_rng(4)
+    for _ in range(200):
+        chrom = random_chromosome(real_candidates, rng)
+        saved = list(chrom)
+        child = mutate(chrom, real_candidates, rng, pm=0.5)
+        assert is_valid(child, real_candidates)
+        assert chrom == saved
+
+
+def test_mutation_reproducible(synthetic_candidates):
+    r1, r2 = np.random.default_rng(5), np.random.default_rng(5)
+    a = [mutate([2, 4, 6, 8, 0], synthetic_candidates, r1) for _ in range(20)]
+    b = [mutate([2, 4, 6, 8, 0], synthetic_candidates, r2) for _ in range(20)]
+    assert a == b
+
+
+def test_mutation_invalid_inputs(real_candidates):
+    rng = np.random.default_rng(0)
+    with pytest.raises(ValueError):
+        mutate([0, 0, 0, 0, 0], real_candidates, rng, pm=-0.1)
+    with pytest.raises(ValueError):
+        mutate([0, 5, 0, 0, 0], real_candidates, rng)

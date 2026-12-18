@@ -167,3 +167,43 @@ def uniform_crossover(parent_a, parent_b, rng, pc=0.9):
         child_1[i], child_2[i] = child_2[i], child_1[i]
 
     return child_1, child_2
+
+
+# ---------------------------------------------------------------
+# Opérateur 3 : mutation par réinitialisation aléatoire
+# ---------------------------------------------------------------
+
+def mutate(chromosome, candidates, rng, pm=None):
+    """
+    Mutation par réinitialisation aléatoire ("random reset").
+
+    Chaque gène mute indépendamment avec la probabilité pm
+    (par défaut 1/L, L = nombre de gènes : une mutation en moyenne).
+    Un gène muté prend une valeur tirée uniformément parmi les AUTRES
+    candidats de son étage : la mutation change donc toujours le
+    composant. Un étage à un seul candidat ne peut pas muter.
+
+    Retourne un nouveau chromosome ; l'original n'est pas modifié.
+    """
+
+    sizes = gene_sizes(candidates)
+
+    if pm is None:
+        pm = 1.0 / len(sizes)
+    if not 0.0 <= pm <= 1.0:
+        raise ValueError(f"pm doit être entre 0 et 1 (reçu {pm}).")
+    if not is_valid(chromosome, candidates):
+        raise ValueError(f"Chromosome invalide : {chromosome}")
+
+    child = list(chromosome)
+    mutate_gene = rng.random(len(sizes)) < pm
+
+    for i, size in enumerate(sizes):
+        if mutate_gene[i] and size > 1:
+            # uniform over the size - 1 other values
+            new = int(rng.integers(0, size - 1))
+            if new >= child[i]:
+                new += 1
+            child[i] = new
+
+    return child

@@ -132,3 +132,38 @@ def tournament_select(scores, k, rng):
 def select_parent(population, scores, k, rng):
     """Retourne une copie du chromosome gagnant du tournoi."""
     return list(population[tournament_select(scores, k, rng)])
+
+
+# ---------------------------------------------------------------
+# Opérateur 2 : croisement uniforme
+# ---------------------------------------------------------------
+
+def uniform_crossover(parent_a, parent_b, rng, pc=0.9):
+    """
+    Croisement uniforme entre deux parents.
+
+    Avec la probabilité pc, chaque gène est échangé indépendamment
+    (probabilité 1/2) : l'enfant 1 prend le gène de A ou de B, l'enfant 2
+    prend l'autre. Sinon (probabilité 1 - pc), les enfants sont des
+    copies des parents.
+
+    Chaque gène reste à sa position (un gène = un étage), donc deux
+    parents valides donnent toujours deux enfants valides.
+    """
+
+    if not 0.0 <= pc <= 1.0:
+        raise ValueError(f"pc doit être entre 0 et 1 (reçu {pc}).")
+    if len(parent_a) != len(parent_b):
+        raise ValueError("Les parents doivent avoir la même longueur.")
+
+    child_1, child_2 = list(parent_a), list(parent_b)
+
+    if rng.random() >= pc:
+        return child_1, child_2
+
+    swap = rng.random(len(parent_a)) < 0.5
+
+    for i in np.flatnonzero(swap):
+        child_1[i], child_2[i] = child_2[i], child_1[i]
+
+    return child_1, child_2

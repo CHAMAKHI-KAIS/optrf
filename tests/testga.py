@@ -8,7 +8,7 @@ from rfopt.core import evaluate_receiver, power_ceiling
 from rfopt.ga import (
     STAGE_ORDER, build_candidates, gene_sizes, search_space_size,
     is_valid, random_chromosome, decode, evaluate_chromosome,
-    tournament_select, select_parent,
+    tournament_select, select_parent, uniform_crossover,
 )
 from rfopt.standards import derive_spec
 
@@ -146,3 +146,82 @@ def test_select_parent_returns_copy():
     assert parent == [1, 1, 0, 0, 1]
     parent[0] = 99
     assert population[1] == [1, 1, 0, 0, 1]   # original untouched
+
+
+# ---------------------------------------------------------------
+# Uniform crossover
+# ---------------------------------------------------------------
+
+A = [0, 1, 2, 3, 4]
+B = [5, 6, 7, 8, 9]
+
+
+def test_crossover_genes_stay_in_position():
+    rng = np.random.default_rng(3)
+    for _ in range(500):
+        c1, c2 = uniform_crossover(A, B, rng, pc=1.0)
+        for i in range(5):
+            # each position keeps exactly the two parental genes
+            assert {c1[i], c2[i]} == {A[i], B[i]}
+
+
+def test_crossover_pc_zero_returns_copies():
+    rng = np.random.default_rng(0)
+    c1, c2 = uniform_crossover(A, B, rng, pc=0.0)
+    assert c1 == A and c2 == B
+    c1[0] = 99
+    assert A[0] == 0          # parents are not modified
+
+
+def test_crossover_identical_parents():
+    rng = np.random.default_rng(0)
+    c1, c2 = uniform_crossover(A, A, rng, pc=1.0)
+    assert c1 == A and c2 == A
+
+
+def test_crossover_gene_swap_probability():
+    # pc = 1: each gene of child 1 comes from B with probability 1/2
+    rng = np.random.default_rng(4)
+    trials = 4000
+    from_b = np.zeros(5)
+    for _ in range(trials):
+        c1, _ = uniform_crossover(A, B, rng, pc=1.0)
+        from_b += [c1[i] == B[i] for i in range(5)]
+    assert np.allclose(from_b / trials, 0.5, atol=0.03)
+
+
+def test_crossover_rate():
+    # pc = 0.9: children differ from parents in about 90 % x (1 - 2/32) of
+    # cases (with pc applied, 2 of the 32 masks leave the parents unchanged)
+    rng = np.random.default_rng(5)
+    trials = 6000
+    changed = sum(
+        uniform_crossover(A, B, rng, pc=0.9)[0] not in (A, B)
+        for _ in range(trials)
+    )
+    assert changed / trials == pytest.approx(0.9 * 30 / 32, abs=0.02)
+
+
+def test_crossover_reproducible():
+    r1, r2 = np.random.default_rng(8), np.random.default_rng(8)
+    a = [uniform_crossover(A, B, r1) for _ in range(20)]
+    b = [uniform_crossover(A, B, r2) for _ in range(20)]
+    assert a == b
+
+
+def test_crossover_children_valid_real(real_candidates):
+    rng = np.random.default_rng(9)
+    for _ in range(200):
+        pa = random_chromosome(real_candidates, rng)
+        pb = random_chromosome(real_candidates, rng)
+        c1, c2 = uniform_crossover(pa, pb, rng)
+        assert is_valid(c1, real_candidates)
+        assert is_valid(c2, real_candidates)
+
+
+def test_crossover_invalid_inputs():
+    rng = np.random.default_rng(0)
+    with pytest.raises(ValueError):
+        uniform_crossover(A, B, rng, pc=1.5)
+    with pytest.raises(ValueError):
+        uniform_crossover(A, [1, 2], rng)

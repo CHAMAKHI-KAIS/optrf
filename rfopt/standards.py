@@ -112,3 +112,33 @@ def derive_spec(
     }
 
     return spec, assumptions
+
+# ---------------------------------------------------------------
+# Scénarios expérimentaux ("stress") pour tester les algorithmes.
+# Ce NE SONT PAS des exigences 3GPP : ce sont des paramètres choisis
+# expérimentalement pour rendre les contraintes NF et IIP3 actives sur
+# le catalogue SYNTHÉTIQUE (avec la spec dérivée, seul le gain est
+# limitant). Ne jamais les présenter comme une norme WCDMA.
+# ---------------------------------------------------------------
+
+STRESS_SCENARIOS = {
+    "SYN-STRESS-1": {"NF_max": 5.0, "IIP3_min": 0.0,
+                     "G_target": 25.0, "G_tol": 1.0},
+}
+
+
+def stress_spec(name="SYN-STRESS-1"):
+    """Spec expérimentale (non normative) pour tester l'optimisation."""
+
+    if name not in STRESS_SCENARIOS:
+        raise ValueError(f"Scénario inconnu : {name}")
+
+    s = STRESS_SCENARIOS[name]
+
+    return Spec(
+        name=f"{name} (experimental, not 3GPP)",
+        NF_max=s["NF_max"],
+        IIP3_min=s["IIP3_min"],
+        G_target=s["G_target"],
+        G_tol=s["G_tol"],
+    )

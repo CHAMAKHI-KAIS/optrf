@@ -1,0 +1,2 @@
+catalogue,scenario,chains,feasible,best_objective_mW,n_optimal_chains,w_mW_per_dB,p_ceiling_mW,time_s
+SYNTHETIC,"SYN-STRESS-1 (experimental, not 3GPP)",100000,2754,209.9,2,100.0,696.3,0.8998432280000088

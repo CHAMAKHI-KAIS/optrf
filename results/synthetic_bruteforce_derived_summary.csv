@@ -1,0 +1,2 @@
+catalogue,scenario,chains,feasible,best_objective_mW,n_optimal_chains,w_mW_per_dB,p_ceiling_mW,time_s
+SYNTHETIC,WCDMA-B1,100000,18523,209.9,453,100.0,696.3,0.9621068459999833
